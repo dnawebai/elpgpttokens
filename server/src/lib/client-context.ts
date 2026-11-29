@@ -10,6 +10,9 @@ export interface ClientContext {
   /** The preset a decision model picked for this request (#1354), read by the
    *  router while the 'decision' strategy is active. Unset = Balanced. */
   routingStrategy?: PresetStrategy;
+  /** ELP AI Gateway app identity for this request (services/elp-gateway).
+   *  When set, `allowPlatform` is consulted by the router on every hop. */
+  elpApp?: { profileId: number; slug: string; allowPlatform: (platform: string) => boolean };
 }
 
 // Request-scoped caller identity, readable from anywhere below the middleware
@@ -58,4 +61,10 @@ export function getClientContext(): ClientContext {
 export function setRequestRoutingStrategy(strategy: PresetStrategy | undefined): void {
   const store = storage.getStore();
   if (store) store.routingStrategy = strategy;
+}
+
+/** Attach the ELP gateway app identity to the current request scope. */
+export function setRequestElpApp(app: ClientContext['elpApp']): void {
+  const store = storage.getStore();
+  if (store) store.elpApp = app;
 }

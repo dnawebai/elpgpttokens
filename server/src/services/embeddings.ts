@@ -712,7 +712,9 @@ export async function runEmbeddings(model: string | undefined, inputs: string[],
 
   const chain = (getDb().prepare(
     'SELECT * FROM embedding_models WHERE family = ? AND enabled = 1 ORDER BY priority',
-  ).all(family) as EmbeddingModelRow[]);
+  ).all(family) as EmbeddingModelRow[])
+    // ELP AI Gateway: drop providers the calling app's policy excludes.
+    .filter(row => { const allow = getClientContext().elpApp?.allowPlatform; return !allow || allow(row.platform); });
   if (chain.length === 0) {
     throw new EmbeddingsError(`No enabled providers for embedding family '${family}'.`, 503);
   }

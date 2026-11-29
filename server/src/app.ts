@@ -12,6 +12,8 @@ import { modelsRouter } from './routes/models.js';
 import { proxyRouter } from './routes/proxy.js';
 import { responsesRouter } from './routes/responses.js';
 import { anthropicRouter } from './routes/anthropic.js';
+import { elpAppGateway } from './middleware/elp-app-gateway.js';
+import { elpGatewayAdminRouter, elpGatewaySelfRouter } from './routes/elp-gateway.js';
 import { fallbackRouter } from './routes/fallback.js';
 import { profilesRouter } from './routes/profiles.js';
 import { embeddingsRouter } from './routes/embeddings.js';
@@ -333,6 +335,7 @@ export function createApp(config?: Config) {
   app.use('/api/media', requireAuth, mediaRouter);
   app.use('/api/search', requireAuth, searchRouter);
   app.use('/api/elp', requireAuth, elpRouter);
+  app.use('/api/elp-gateway', requireAuth, elpGatewayAdminRouter);
   app.use('/api/decisions', requireAuth, decisionsRouter);
   app.use('/api/analytics', requireAuth, analyticsRouter);
   app.use('/api/health', requireAuth, healthRouter);
@@ -372,6 +375,9 @@ export function createApp(config?: Config) {
   // it throttles unauthenticated brute-force / flood attempts before any
   // routing work. Tune via PROXY_RATE_LIMIT_RPM; 0 disables it.
   app.use('/v1', createProxyRateLimiter(cfg.proxyRateLimitRpm));
+  // ELP AI Gateway: per-app policy for ELP app keys (no-op for other keys).
+  app.use('/v1', elpAppGateway);
+  app.use('/v1', elpGatewaySelfRouter);
   // Anthropic-compatible Messages API (`POST /v1/messages`, `/count_tokens`) for
   // Claude Code and anything else speaking the Anthropic SDK. Mounted BEFORE the
   // OpenAI router so it can content-negotiate `GET /v1/models` (Anthropic shape
@@ -386,6 +392,7 @@ export function createApp(config?: Config) {
 
   // Native Gemini wire surface for Gemini CLI and Gemini-lineage agents.
   app.use('/v1beta', createProxyRateLimiter(cfg.proxyRateLimitRpm));
+  app.use('/v1beta', elpAppGateway);
   app.use('/v1beta', geminiRouter);
 
   // MCP server (Model Context Protocol over stateless Streamable HTTP):

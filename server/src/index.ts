@@ -2,6 +2,7 @@ import './env.js';
 import { createApp } from './app.js';
 import { initDb, getDb } from './db/index.js';
 import { ensureElpCatalog } from './services/elp-router.js';
+import { bootstrapAppsFromEnv } from './services/elp-gateway/apps.js';
 import { startHealthChecker, checkAllKeys } from './services/health.js';
 import { restoreProxySettings, flushProxyCache } from './lib/proxy.js';
 import { startWakeDetect } from './lib/wake-detect.js';
@@ -50,6 +51,8 @@ async function main() {
   applyDeclarativeConfigFromEnv();
   // ELPGPT premium catalog rows (disabled in plain `auto`; see elp-router.ts).
   ensureElpCatalog(getDb());
+  // ELP AI Gateway: pin app keys from ELP_APP_KEY_<SLUG> variables.
+  bootstrapAppsFromEnv();
   // After initDb: the unknown-model half of this check reads the catalog.
   warnOnRoutingOverrideDrift();
 

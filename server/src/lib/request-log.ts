@@ -3,6 +3,7 @@ import { getDb } from '../db/index.js';
 import { pruneRequestAnalytics } from '../services/request-retention.js';
 import { noteBudgetAlerts } from '../services/budget-alerts.js';
 import { getClientContext } from './client-context.js';
+import { recordAppTokens } from '../services/elp-gateway/apps.js';
 import { noteRequestRowId, type RequestTrace } from './attempt-trace.js';
 
 type LogTx = ReturnType<typeof getDb>;
@@ -167,6 +168,11 @@ export function logRequest(
           input_tokens   = input_tokens + ?,
           output_tokens  = output_tokens + ?
       `).run(hour, isSuccess, isError, inputTokens, outputTokens, isSuccess, isError, inputTokens, outputTokens);
+
+      // ELP AI Gateway: per-app token ledger (survives the raw-row prune).
+      if (client.elpApp && (inputTokens > 0 || outputTokens > 0)) {
+        recordAppTokens(client.elpApp.profileId, platform, servedModel ?? modelId, inputTokens, outputTokens);
+      }
 
       incrementSetting(db, 'total_requests', 1);
       incrementSetting(db, 'total_input_tokens', inputTokens);

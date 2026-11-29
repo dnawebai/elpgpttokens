@@ -2288,7 +2288,19 @@ export function routeRequest(estimatedTokens = 1000, skipKeys?: Set<string>, pre
       : effectiveRoutingStrategy());
   if (strategy !== 'priority') refreshStatsCache(db);
 
-  const chain = rawChain.filter(e => e.enabled);
+  // ELP AI Gateway: an app's commercial / paid / confidential policy rules
+  // providers out for the whole request, including every failover hop.
+  const elpAllow = getClientContext().elpApp?.allowPlatform;
+  const chain = rawChain.filter(e => e.enabled && (!elpAllow || elpAllow(e.platform)));
+  if (elpAllow && chain.length === 0 && rawChain.some(e => e.enabled)) {
+    const err = new Error(
+      `No eligible provider for app ${getClientContext().elpApp?.slug}: every model in this route is excluded by the app's `
+      + 'commercial-use, paid-inference or data-confidentiality policy. No paid fallback was attempted.',
+    ) as any;
+    err.status = 403;
+    err.code = 'elp_no_eligible_provider';
+    throw err;
+  }
 
   const sortedChain = orderChain(chain, strategy, true, task);
 
