@@ -561,7 +561,7 @@ export default function ChatPage({ mode = 'admin' }: { mode?: 'admin' | 'public'
               aria-label={t('chat.placeholder')}
             />
             <DictationButton
-              available={canDictate}
+              onUnavailable={canDictate ? undefined : () => toast.info(t('playground.dictationUnavailable'))}
               model="auto"
               apiKey={apiKey}
               disabled={busy}

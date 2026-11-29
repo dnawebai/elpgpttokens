@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 /** Mirrors desktop/src/update-support.ts — the main process's updater state. */
 export type DesktopUpdateState =
-  | { phase: 'unsupported'; reason: 'dev' | 'package' }
+  | { phase: 'unsupported'; reason: 'dev' | 'package' | 'store' }
   | { phase: 'idle' }
   | { phase: 'checking' }
   | { phase: 'current'; checkedAt: string }
@@ -22,11 +22,6 @@ interface DesktopUpdaterBridge {
 function bridge(): DesktopUpdaterBridge | null {
   if (typeof window === 'undefined') return null
   return (window as { __FREEAPI_UPDATER__?: DesktopUpdaterBridge }).__FREEAPI_UPDATER__ ?? null
-}
-
-/** True when this page runs in a desktop build with the updater bridge. */
-export function hasDesktopUpdater(): boolean {
-  return bridge() !== null
 }
 
 /** Starts a desktop update check; the new state arrives through the hook. */
