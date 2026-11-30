@@ -188,3 +188,21 @@ open on a public URL. Closed by pinning a dashboard admin
 re-applied on every boot. Verified: `needsSetup: false`, admin login works,
 overview reports 4 apps, 7 active keyless providers, 454 enabled models,
 strict mode. Credentials are in the Northflank service environment only.
+
+### Cloudflare Workers AI activated 2026-11-30 — production apps verified
+The owner created an un-IP-restricted Workers AI token and set it as the
+Northflank variable `ELP_CLOUDFLARE_AI_TOKEN`; `FREEAPI_CONFIG_JSON.keys`
+reads it via the new `keyEnv`/`keyPrefix` option (commit `1a5b8f53`), so it is
+re-applied on every boot. Cloudflare: 1 key, 18 models enabled, class
+`permitted`.
+
+| App (production, strict) | Task | Served by | Result |
+|---|---|---|---|
+| IQUASH | `elp-multilingual` translation | `@cf/openai/gpt-oss-120b` | correct French; 145 tokens, ~7 of 10,000 free daily neurons |
+| ELP_GPT | `elp-reasoning` | `@cf/qwen/qwen3.8-27b` | correct ("3 hours and 25 minutes") |
+| GRUS_BRANDGROWTH | `elp-structured-output`, `json_object` | `@cf/qwen/qwen3.8-27b` | valid JSON, fields correct |
+
+Free commercial capacity is now the Cloudflare free allocation:
+**10,000 neurons/day** (verified as the published limit; ~7 neurons per short
+request observed). This is small: add more permitted providers or review
+Groq/OpenRouter terms to grow production capacity.
