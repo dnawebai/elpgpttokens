@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-30",
+  "mode": "stitch-generated design candidate, ELP static engineering review",
+  "installation_commit": "e0ce2d0bfee005e57893c3b038f8488a2806ce69",
+  "generation_completed": true,
+  "revision_completed": true,
+  "original_html_sha256": "68d9aae4f57c1f476a13b14a133a9b8fd434342629f131581e90a0c7995a40b1",
+  "revised_html_sha256": "b91c0c99a3b74427cc980dbe07bdba40ac9476eddc97e227d317d4215147b0cc",
+  "original_static_observations": {
+    "blocked_zoom": false,
+    "placeholder_links": 5,
+    "external_script_count": 1,
+    "inline_script_count": 1,
+    "inline_event_handlers": 0,
+    "missing_image_alt": 0,
+    "potentially_unlabelled_inputs": 0,
+    "numeric_or_currency_samples": 0
+  },
+  "revised_static_observations": {
+    "blocked_zoom": false,
+    "placeholder_links": 5,
+    "external_script_count": 1,
+    "inline_script_count": 1,
+    "inline_event_handlers": 0,
+    "missing_image_alt": 0,
+    "potentially_unlabelled_inputs": 0,
+    "numeric_or_currency_samples": 0
+  },
+  "project_specific_requirements": "Use real dashboard configuration, usage and state. Do not expose credentials, sample keys or inferred operational health; current build failures remain a separate release gate.",
+  "disposition": "blocked_for_direct_import",
+  "blockers": [
+    "Generated placeholder navigation must be mapped to existing routes.",
+    "External script dependencies must not be imported; use existing audited components.",
+    "Static markup heuristics do not replace rendered accessibility or device testing.",
+    "All content and interactive states must come from validated product data.",
+    "Normal build, security, test and independent release gates remain mandatory."
+  ],
+  "visual_review": "not_run",
+  "runtime_deployment": "not_run",
+  "raw_html_imported": false,
+  "stitch": {
+    "resource_identifiers": "withheld from public repository; private portfolio registry only"
+  }
+}
