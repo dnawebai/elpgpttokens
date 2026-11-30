@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-30",
+  "scope": "Label the composer, restore keyboard-only focus visibility, expose token-legend expanded state and honor reduced motion.",
+  "base_pr_commit": "3f992a60735bd7aa656a88c82b2ef2f9e2ade5f5",
+  "actual_source_files": [
+    "client/src/components/playground/liquid-composer.tsx",
+    "client/src/components/token-usage-bar.tsx"
+  ],
+  "source_regression_test": ".elp/design-engineering/accessibility.test.mjs",
+  "source_assertions_passed": 8,
+  "pre_change_negative_control_rejected": true,
+  "isolated_keyboard_handler_assertions": 0,
+  "brand_policy": "existing project tokens and routes retained; no generated HTML imported",
+  "build_status": "not_run_locally",
+  "browser_review": "not_run",
+  "deployment": "not_run"
+}
