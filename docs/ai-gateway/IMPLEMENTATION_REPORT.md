@@ -206,3 +206,21 @@ Free commercial capacity is now the Cloudflare free allocation:
 **10,000 neurons/day** (verified as the published limit; ~7 neurons per short
 request observed). This is small: add more permitted providers or review
 Groq/OpenRouter terms to grow production capacity.
+
+### Web search for app keys + owner approval (2026-11-30)
+- `/v1/search` is now allowed for app keys; the app's provider gate filters the
+  search-engine chain (commit `579abd1a`).
+- Owner approved the keyless search engines **Keenable** and **Parallel** as
+  commercially permitted (query text is public business names). Pinned in the
+  Northflank variable `ELP_GATEWAY_PROVIDER_OVERRIDES` so it survives restarts
+  (commit `a7e656a1`; paid providers can never be relabelled free).
+- Live, GRUS_BRANDGROWTH key: before approval search → 403
+  `elp_no_eligible_provider`; after → Parallel, 4 correct hits for
+  "Quinta do Vallado". Full research flow (search → `elp-structured-output`,
+  `json_object`) returned correct, source-grounded JSON twice (Cloudflare
+  `gemma-sea-lion-v4-27b-it`, `granite-4.0-h-micro`); one earlier attempt hit a
+  transient 502.
+- GRUS production does not use this route yet: its fallback after the ELP GPT
+  research broker is paid Anthropic. Switching requires `ELP_RESEARCH_BASE_URL`,
+  `ELP_RESEARCH_MODEL=elp-structured-output` and `ELP_RESEARCH_API_KEY` (GRUS
+  app key, pasted by the owner) in Vercel.
