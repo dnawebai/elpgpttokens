@@ -42,10 +42,24 @@ const modelEntrySchema = z.union([
 const keySchema = z.object({
   platform: z.string().min(1),
   key: z.string().optional(),
+  // ELP: read the key from another environment variable instead of inlining
+  // it, so an operator can paste a secret into its own variable (e.g. in the
+  // host's secrets UI) without editing this JSON. `keyPrefix` is prepended,
+  // e.g. "<account_id>:" for Cloudflare's "account_id:api_token" format.
+  keyEnv: z.string().regex(/^[A-Z][A-Z0-9_]{1,63}$/).optional(),
+  keyPrefix: z.string().max(200).optional(),
   label: z.string().optional(),
   baseUrl: z.string().url().optional(),
   enabled: z.boolean().optional(),
 });
+
+/** Resolve `keyEnv`/`keyPrefix` into `key`. An unset or empty variable leaves
+ *  `key` empty, so the entry is skipped with the usual missing-key warning. */
+export function resolveKeyEnv(input: z.infer<typeof keySchema>, env: NodeJS.ProcessEnv = process.env): z.infer<typeof keySchema> {
+  if (!input.keyEnv || input.key?.trim()) return input;
+  const fromEnv = env[input.keyEnv]?.trim();
+  return { ...input, key: fromEnv ? `${input.keyPrefix ?? ''}${fromEnv}` : undefined };
+}
 
 const customProviderSchema = z.object({
   baseUrl: z.string().url(),
@@ -516,7 +530,8 @@ export function applyDeclarativeConfig(input: unknown, source = 'inline'): Decla
         console.warn(`[config] ${warning}`);
       }
     }
-    for (const key of parsed.data.keys ?? []) {
+    for (const rawKey of parsed.data.keys ?? []) {
+      const key = resolveKeyEnv(rawKey);
       const warning = missingKeyWarning(key);
       if (warning) {
         result.warnings.push(warning);
