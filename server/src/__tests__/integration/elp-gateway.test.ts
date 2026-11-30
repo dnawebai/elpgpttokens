@@ -13,6 +13,7 @@ import { createApp } from '../../app.js';
 import { initDb, getDb, getUnifiedApiKey } from '../../db/index.js';
 import { mintDashboardToken } from '../helpers/auth.js';
 import { getClientContext } from '../../lib/client-context.js';
+import { encrypt } from '../../lib/crypto.js';
 import { bootstrapAppsFromEnv, resetRpmWindowsForTests, updateAppPolicy, getApp, setDailyPoolTokens, utcDay } from '../../services/elp-gateway/apps.js';
 import { setConfidentialPlatforms, clearPolicyCache } from '../../services/elp-gateway/policy.js';
 
@@ -246,6 +247,42 @@ describe('ELP AI Gateway — per-app identities', () => {
     getDb().prepare('DELETE FROM elp_app_usage_daily').run();
     getDb().prepare('DELETE FROM request_hourly').run();
     setDailyPoolTokens(10_000_000);
+  });
+
+  it('enables web search for app keys under the provider policy', async () => {
+    const body = { query: 'Quinta do Vale Douro winery', max_results: 2 };
+    // The live instance runs Keenable keyless (the 'no-key' sentinel row); mirror it.
+    const enc = encrypt('no-key');
+    getDb().prepare(`INSERT INTO api_keys (platform, label, encrypted_key, iv, auth_tag, status, enabled)
+      VALUES ('keenable', '', ?, ?, ?, 'healthy', 1)`).run(enc.encrypted, enc.iv, enc.authTag);
+    getDb().prepare(`INSERT INTO media_models (platform, model_id, display_name, modality, priority, enabled)
+      VALUES ('keenable', 'keenable-search', 'Keenable Search', 'search', 1, 1)`).run();
+    // Never reach the real search API from a test.
+    const realFetch = globalThis.fetch;
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: any, init?: any) => {
+      const url = String(input?.url ?? input);
+      if (/^https:\/\/[^/]*keenable\.ai\//.test(url)) {
+        return new Response(JSON.stringify({ results: [{ title: 'Quinta do Vale', url: 'https://example.com/quinta', description: 'Douro estate' }] }), { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      return realFetch(input, init);
+    });
+    // Production app (strict): keyless search engines are unverified, so none is eligible.
+    const prod = await request('POST', '/v1/search', { token: KEYS.GRUS_BRANDGROWTH, body });
+    expect(prod.body?.error?.code).not.toBe('elp_endpoint_not_enabled');
+    expect(prod.status).toBe(403);
+    expect(prod.body.error.code).toBe('elp_no_eligible_provider');
+    // Once the owner promotes an engine, the production app may use it.
+    await request('PUT', '/api/elp-gateway/providers/keenable/policy', { token: dashToken, body: { commercial: 'permitted' } });
+    await request('PUT', '/api/elp-gateway/providers/parallel/policy', { token: dashToken, body: { commercial: 'permitted' } });
+    clearPolicyCache();
+    const allowed = await request('POST', '/v1/search', { token: KEYS.GRUS_BRANDGROWTH, body });
+    expect(allowed.body?.error?.code).not.toBe('elp_no_eligible_provider');
+    await request('PUT', '/api/elp-gateway/providers/keenable/policy', { token: dashToken, body: { commercial: null } });
+    await request('PUT', '/api/elp-gateway/providers/parallel/policy', { token: dashToken, body: { commercial: null } });
+    clearPolicyCache();
+    fetchSpy.mockRestore();
+    getDb().prepare("DELETE FROM api_keys WHERE platform = 'keenable'").run();
+    getDb().prepare("DELETE FROM media_models WHERE platform = 'keenable' AND modality = 'search'").run();
   });
 
   it('refuses endpoints where policy cannot be enforced', async () => {

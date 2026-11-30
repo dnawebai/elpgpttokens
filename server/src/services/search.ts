@@ -699,7 +699,14 @@ function searchChain(engine: string | undefined, engineRowId?: number): SearchEn
 }
 
 export async function runSearch(query: string, opts: SearchOptions = {}): Promise<SearchResponse> {
-  const chain = searchChain(opts.engine, opts.engineRowId);
+  // ELP AI Gateway: an app key's provider policy also governs which search
+  // engines may receive its queries (and so which may cost money).
+  const elpAllow = getClientContext().elpApp?.allowPlatform;
+  const fullChain = searchChain(opts.engine, opts.engineRowId);
+  const chain = elpAllow ? fullChain.filter(row => elpAllow(row.platform)) : fullChain;
+  if (elpAllow && chain.length === 0 && fullChain.length > 0) {
+    throw new SearchError(`No search engine is eligible for app ${getClientContext().elpApp?.slug} under its commercial-use and paid-inference policy.`, 403, 'elp_no_eligible_provider');
+  }
   const maxResults = Math.min(Math.max(1, Math.floor(opts.maxResults ?? DEFAULT_RESULTS)), MAX_RESULTS);
   const clientAgent = opts.clientAgent !== undefined ? opts.clientAgent : getClientContext().agent;
   // Rough token estimate for the ledger row (~4 chars/token), the same

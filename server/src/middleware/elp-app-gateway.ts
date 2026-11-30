@@ -27,6 +27,7 @@ const ENFORCED_POST = [
   /^\/messages(\/count_tokens)?\/?$/,
   /^\/responses\/?$/,
   /^\/embeddings\/?$/,
+  /^\/search\/?$/,
   /^\/models\/[^/]+:(generateContent|streamGenerateContent|countTokens|embedContent|batchEmbedContents)$/,
 ];
 
