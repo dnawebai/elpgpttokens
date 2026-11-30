@@ -1,0 +1,9 @@
+{
+  "project": "ELP GPT Tokens",
+  "source_paths": [
+    "client/src/index.css",
+    "client/src/App.tsx",
+    "client/package.json"
+  ],
+  "identity_and_functionality": "Preserve the existing developer dashboard, accessible token usage and provider confidentiality."
+}

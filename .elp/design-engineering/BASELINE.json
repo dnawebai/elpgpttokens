@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "project": "ELP GPT Tokens",
+  "scope": "Selected source files only; no rendered-screen, security or runtime certification",
+  "source_files": [
+    {
+      "path": "client/src/index.css",
+      "git_blob_sha": "0879266981fc363a41ccbfc7f618224813ae4d1f",
+      "bytes": 8894
+    },
+    {
+      "path": "client/src/App.tsx",
+      "git_blob_sha": "d2b54d3435b5d67e4bb2e8c1e6111a8571ea3931",
+      "bytes": 23223
+    },
+    {
+      "path": "client/package.json",
+      "git_blob_sha": "da376819571a1847cb473b80c08c574dd090046b",
+      "bytes": 1645
+    }
+  ],
+  "design_doc_present": false,
+  "distinct_color_literals": 1,
+  "top_observed_color_literals": {
+    "#1047": 1
+  },
+  "css_custom_property_declarations": 73,
+  "font_family_declarations": 1,
+  "focus_visible_occurrences": 0,
+  "reduced_motion_occurrences": 0,
+  "declared_quality_scripts": [
+    "build",
+    "lint",
+    "test",
+    "test:bootstrap",
+    "test:hooks",
+    "test:migrations"
+  ],
+  "next_actions": [
+    "Extract or document a project-owned design system from actual source; do not copy another product's brand.",
+    "Review literal colors by semantic role, not by count; preserve intentional branding and status exceptions.",
+    "Render and test actual menus, keyboard focus, contrast, layouts, responsive states and reduced motion.",
+    "Use existing project verification and independently reviewed signed PR gates; no production mutation by this audit."
+  ],
+  "pinned_reference_files_verified": 12,
+  "static_verification_passed": true,
+  "source_revision": "b25cd32cce3259619fd453ca66bea847f7765ee8",
+  "negative_integrity_test_passed": true,
+  "remote_stitch_generation": "not_run",
+  "independent_agent_review": "not_run",
+  "build_and_browser_checks": "not_run"
+}
