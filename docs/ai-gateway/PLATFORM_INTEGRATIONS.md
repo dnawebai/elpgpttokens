@@ -80,8 +80,25 @@ native Claude, unset both variables. The existing Claude login is not touched.
 `GET /v1/elp/usage` with the app key returns that app's quota, usage, models
 and estimated avoided cost.
 
-## Status (2026-11-29)
+## Status (2026-11-30)
 
-Not yet integrated. The platform repos are private and this session has no
-GitHub access to them, and the gateway build is not deployed (see
-IMPLEMENTATION_REPORT.md).
+### iQuash: switched (production + preview)
+iQuash calls FreeLLMAPI only as its `freellmapi` router in
+`lib/ai/direct-fallback.ts`; with `IQUASH_FREE_ROUTERS=all` (production) members'
+and visitors' words reach it. No code change was needed:
+
+| Vercel variable | Value |
+|---|---|
+| `IQUASH_FREELLMAPI_URL` (new, plain) | `https://http--elp-gateway--8fdjjpqnfkxy.code.run/v1` |
+| `IQUASH_FREELLMAPI_API_KEY` (sensitive) | the `IQUASH` app key (pasted by the owner from Northflank) |
+| `IQUASH_FREELLMAPI_MODEL` (unchanged) | `gpt-oss-120b,...` → resolves to Cloudflare `@cf/openai/gpt-oss-120b` |
+
+Effect: iQuash's free route is now policy-enforced (commercially permitted
+providers only, Cloudflare today) instead of the unified-key pool that included
+non-production providers. When Cloudflare's daily allowance is exhausted the
+gateway refuses and iQuash falls through to its other configured routes.
+Rollback: delete `IQUASH_FREELLMAPI_URL`, restore the previous key, redeploy.
+
+### ELP GPT, GRUS BrandGrowth: not yet switched
+Their repos have not been attached to this session; keys are ready in
+Northflank (`ELP_APP_KEY_ELP_GPT`, `ELP_APP_KEY_GRUS_BRANDGROWTH`).
