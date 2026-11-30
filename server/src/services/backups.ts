@@ -494,6 +494,31 @@ export interface RestoreResult {
   snapshot: BackupMeta;
 }
 
+/**
+ * Store an uploaded dump (e.g. downloaded from another server) as a backup on
+ * this server, so it can be downloaded or restored like any other. The header
+ * is validated; the schema and key checks run later, at restore time.
+ */
+export function importBackup(db: Db, sql: string): BackupMeta {
+  const header = parseHeader(sql);
+  if (header.format !== DUMP_FORMAT) {
+    throw httpError(`This backup uses dump format ${header.format}; this server reads format ${DUMP_FORMAT}.`, 409);
+  }
+  const now = new Date();
+  const createdAt = now.toISOString();
+  const stamp = createdAt.replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-');
+  const filename = `import-${stamp}-${crypto.randomBytes(3).toString('hex')}.sql`;
+  const dir = resolveBackupDir(db, readBackupSchedule().backupPath);
+  const filepath = path.join(dir, filename);
+  fs.writeFileSync(filepath, sql, { encoding: 'utf8', mode: 0o600 });
+  restrictToOwner(filepath);
+  const filesize = fs.statSync(filepath).size;
+  const result = db.prepare(
+    'INSERT INTO backups (filename, filepath, filesize, is_full, source, created_at, tables_json) VALUES (?, ?, ?, ?, ?, ?, ?)',
+  ).run(filename, filepath, filesize, 0, 'manual', createdAt, JSON.stringify(header.tables));
+  return toMeta(readBackupRecord(db, Number(result.lastInsertRowid)));
+}
+
 export function restoreBackup(db: Db, id: number): RestoreResult {
   const row = readBackupRecord(db, id);
   const filePath = backupFilePath(db, row);

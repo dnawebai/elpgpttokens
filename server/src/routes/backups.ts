@@ -1,8 +1,9 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { getDb } from '../db/index.js';
 import {
+  importBackup,
   assertBackupPathAllowed,
   createBackup,
   deleteBackup,
@@ -92,6 +93,21 @@ backupsRouter.post('/', (req: Request, res: Response) => {
     res.status(201).json({ backup });
   } catch (err) {
     fail(res, err, 500, 'Backup failed');
+  }
+});
+
+// ELP: upload a dump taken on another server (e.g. before moving hosts). It is
+// stored as a backup here; restoring it still runs the schema and key checks.
+backupsRouter.post('/import', express.raw({ type: '*/*', limit: '256mb' }), (req: Request, res: Response) => {
+  const body = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : '';
+  if (!body.trim()) {
+    res.status(400).json({ error: { message: 'Send the .sql backup file as the request body' } });
+    return;
+  }
+  try {
+    res.status(201).json({ backup: importBackup(getDb(), body) });
+  } catch (err) {
+    fail(res, err, 400, 'Import failed');
   }
 });
 

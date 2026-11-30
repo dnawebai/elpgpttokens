@@ -57,6 +57,21 @@ async function downloadBackupFile(id: number, filename: string): Promise<void> {
   URL.revokeObjectURL(url)
 }
 
+// Upload a dump from another server (moving hosts): stored as a backup here,
+// then restored from the list like any other.
+async function uploadBackupFile(file: File): Promise<{ backup: BackupMeta }> {
+  const token = getToken()
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const res = await fetch(`${base}/api/backups/import`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: file,
+  })
+  const body = await res.json().catch(() => null)
+  if (!res.ok) throw new Error(body?.error?.message ?? `HTTP ${res.status}`)
+  return body as { backup: BackupMeta }
+}
+
 /**
  * Database dumps, as a collapsed section beside the outbound-proxy settings.
  *
@@ -128,6 +143,17 @@ function BackupsPanel() {
     onSuccess: result => {
       toast.success(t('backups.created', { filename: result.backup.filename }))
       setSelected(new Set())
+      setPage(1)
+      invalidate()
+    },
+    onError: error => toast.error(error instanceof Error ? error.message : String(error)),
+  })
+
+  const importFile = useMutation({
+    meta: { silenceToast: true },
+    mutationFn: (file: File) => uploadBackupFile(file),
+    onSuccess: result => {
+      toast.success(t('backups.imported', { filename: result.backup.filename }))
       setPage(1)
       invalidate()
     },
@@ -210,6 +236,22 @@ function BackupsPanel() {
           >
             {t('backups.backupSelected', { count: selected.size })}
           </Button>
+          <label className="inline-flex">
+            <input
+              type="file"
+              accept=".sql,application/sql,text/plain"
+              className="sr-only"
+              disabled={importFile.isPending}
+              onChange={e => {
+                const file = e.target.files?.[0]
+                e.target.value = ''
+                if (file) importFile.mutate(file)
+              }}
+            />
+            <span className="inline-flex h-8 cursor-pointer items-center rounded-md border px-3 text-xs font-medium hover:bg-accent">
+              {t('backups.importFile')}
+            </span>
+          </label>
         </div>
       </div>
 

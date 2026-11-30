@@ -776,6 +776,8 @@
     "selectAll": "Select all",
     "deselectAll": "Clear",
     "fullBackup": "Full backup",
+    "importFile": "Import backup file",
+    "imported": "Imported {{filename}}. Restore it from the list below.",
     "backupSelected": "Back up selected ({count})",
     "created": "Backup written to {filename}",
     "list": "Backups on disk",
