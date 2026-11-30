@@ -130,3 +130,52 @@ On top of the identities:
 3. iQuash Preview → Production key swap. Then ELP GPT server clients, then
    BrandGrowth (coordinate with the active feature branch), then Claude Code.
 4. Fast-forward `main` to the deployed commit.
+
+## Update 2026-11-30 — deployed on a free host and verified live
+
+Railway's trial ended (services stop after the trial; the $0 plan's $1/month
+cannot carry this service). Hugging Face now requires PRO for Docker Spaces.
+The gateway now runs on the **Northflank Developer Sandbox (free)**.
+
+| Item | Value |
+|---|---|
+| Host | Northflank project `default`, service `elp-gateway`, plan `nf-compute-20` (free sandbox) |
+| URL | https://http--elp-gateway--8fdjjpqnfkxy.code.run |
+| Source | public `dnawebai/elpgpttokens`, branch `elp/gateway` (auto-build on push) |
+| Config | runtime env: `ENCRYPTION_KEY` and `FREEAPI_UNIFIED_API_KEY` reused from production (so existing clients and a later DB import stay compatible), four new `ELP_APP_KEY_*`, `TRUST_PROXY`, `NODE_ENV` |
+| Persistence | **none (ephemeral disk)**. App identities and keys re-seed from env on every boot; usage ledgers and dashboard-made settings reset on restart. A 6 GB volume was not created (not confirmed free). |
+| Railway | untouched, still serving `chat.elpgpt.com` until cut-over |
+
+### Live verification (real requests, 2026-11-30)
+
+| Check | Result |
+|---|---|
+| `GET /api/ping` | 200 ok |
+| `/v1/models` no key / unified key | 401 / 200 |
+| `GET /v1/elp/usage` per app | IQUASH production 40%, ELP_GPT production 30%, GRUS_BRANDGROWTH production 20%, CLAUDE_CODE development 10% |
+| Admin API with an app key | 401 |
+| CLAUDE_CODE `elp-coding` chat | 200, served by `Qwen3.5-397B-A17B` (OVH keyless), 88 tokens, $0 |
+| CLAUDE_CODE tool calling (`elp-agent`) | `get_weather({"city":"Toronto"})` by `Qwen3.6-27B` |
+| CLAUDE_CODE streaming | 10 SSE chunks + `[DONE]`, `nvidia/nemotron-3-ultra-550b-a55b:free` via Kilo |
+| CLAUDE_CODE Anthropic `/v1/messages` | first attempt: failover over 2 providers, rate_limited + timeout (free pool thin); retry: `gateway ok` |
+| IQUASH (production, strict) chat | refused, no paid fallback (no commercially verified provider configured yet) |
+| Per-app ledger | 4 requests, 3 success, 322 in / 225 out tokens, 3 distinct free models |
+
+### Known limitations found live
+- The Anthropic-compatible response echoes the requested model name (e.g.
+  `claude-haiku-4-5`) instead of the served model: upstream behaviour for
+  Claude Code compatibility. The served model is visible in logs/usage.
+- The strict-policy refusal surfaces upstream's generic
+  `no_providers_configured` text rather than `elp_no_eligible_provider`.
+- Capacity is thin until provider keys are added (Cloudflare first).
+- Production apps get no inference until at least one commercially permitted
+  provider key (e.g. Cloudflare Workers AI) is added, or the owner relaxes
+  `commercialMode`.
+
+### Remaining steps
+1. Add provider keys (REGISTRATION_REQUIREMENTS.md); Cloudflare first.
+2. Import production data (members, subscriptions, provider keys) from a
+   dashboard backup, then switch `chat.elpgpt.com` DNS. Until then ELP GPT's
+   public chat stays on Railway, which may stop at any time.
+3. Give each platform its app key (Northflank → service → Environment) in its
+   server-side env; iQuash Preview first.
