@@ -17,3 +17,7 @@ Use this project's AGENTS.md and approved DESIGN.md (if present) first. The vend
 
 ## Evidence
 Record source commit, exact files inspected, design observations, regression risks, tests and skipped/blocked work. The initial baseline is observational, not an approved design specification or proof of a live change. No external Stitch call or runtime agent execution occurs simply by installing this skill.
+
+## Application regression checks
+
+Run `node --test .elp/design-engineering/accessibility.test.mjs` when this file exists. It is a targeted source regression check, not full browser verification; also run the project's applicable build, runtime, accessibility and release gates.
