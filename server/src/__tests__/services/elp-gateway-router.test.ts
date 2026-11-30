@@ -71,3 +71,13 @@ describe('ELP gateway provider gate in the real router', () => {
     })).toThrow(/No eligible provider for app IQUASH/);
   });
 });
+
+describe('ELP gateway provider overrides from the environment', () => {
+  it('reads valid owner decisions and ignores bad or paid relabels', async () => {
+    const { envOverrides } = await import('../../services/elp-gateway/policy.js');
+    expect(envOverrides({ ELP_GATEWAY_PROVIDER_OVERRIDES: '{"keenable":"permitted","parallel":"permitted","openai":"permitted","x y":"permitted","groq":"bogus"}' }))
+      .toEqual({ keenable: 'permitted', parallel: 'permitted' });
+    expect(envOverrides({ ELP_GATEWAY_PROVIDER_OVERRIDES: 'not json' })).toEqual({});
+    expect(envOverrides({})).toEqual({});
+  });
+});

@@ -111,12 +111,30 @@ function load() {
   if (cache && Date.now() - cache.at < CACHE_MS) return cache;
   let overrides: Record<string, CommercialClass> = {};
   let confidential = new Set<string>();
-  try { overrides = JSON.parse(getSetting(OVERRIDES_KEY) ?? '{}'); } catch { overrides = {}; }
+  // Owner decisions pinned in the environment (survive a diskless restart),
+  // then any made through the admin API on top.
+  overrides = envOverrides();
+  try { overrides = { ...overrides, ...JSON.parse(getSetting(OVERRIDES_KEY) ?? '{}') }; } catch { /* keep env */ }
   try { confidential = new Set(JSON.parse(getSetting(CONFIDENTIAL_KEY) ?? '[]')); } catch { confidential = new Set(); }
   const modeRaw = getSetting(POLICY_MODE_KEY);
   const mode: CommercialMode = modeRaw === 'standard' ? 'standard' : 'strict';
   cache = { at: Date.now(), overrides, confidential, mode };
   return cache;
+}
+
+/** ELP_GATEWAY_PROVIDER_OVERRIDES='{"keenable":"permitted"}'. Invalid entries and
+ *  any attempt to relabel a paid provider are ignored. */
+export function envOverrides(env: NodeJS.ProcessEnv = process.env): Record<string, CommercialClass> {
+  const out: Record<string, CommercialClass> = {};
+  let parsed: unknown;
+  try { parsed = JSON.parse(env.ELP_GATEWAY_PROVIDER_OVERRIDES ?? '{}'); } catch { return out; }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return out;
+  for (const [platform, value] of Object.entries(parsed as Record<string, unknown>)) {
+    if (!/^[a-z0-9-]{2,40}$/.test(platform) || !VALID_CLASSES.includes(value as CommercialClass)) continue;
+    if (PAID_PLATFORMS.has(platform) && value !== 'paid') continue;
+    out[platform] = value as CommercialClass;
+  }
+  return out;
 }
 
 export function clearPolicyCache(): void { cache = null; }
