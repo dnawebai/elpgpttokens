@@ -179,3 +179,12 @@ The gateway now runs on the **Northflank Developer Sandbox (free)**.
    public chat stays on Railway, which may stop at any time.
 3. Give each platform its app key (Northflank → service → Environment) in its
    server-side env; iQuash Preview first.
+
+### Security fix applied 2026-11-30
+The fresh Northflank instance had no dashboard account, so FreeLLMAPI's
+unauthenticated first-run setup (`/api/auth/status` → `needsSetup: true`) was
+open on a public URL. Closed by pinning a dashboard admin
+(`owner@elpgpt.com`, random password) through `FREEAPI_CONFIG_JSON.admin`,
+re-applied on every boot. Verified: `needsSetup: false`, admin login works,
+overview reports 4 apps, 7 active keyless providers, 454 enabled models,
+strict mode. Credentials are in the Northflank service environment only.
