@@ -153,8 +153,9 @@ export function LiquidComposer({
             onKeyDown={onKeyDown}
             onPaste={onPaste}
             placeholder={placeholder}
+            aria-label={placeholder}
             rows={1}
-            className={`block min-h-[32px] w-full resize-none bg-transparent px-1 py-1.5 text-sm outline-none placeholder:text-muted-foreground transition-opacity ${recording ? 'opacity-0' : ''}`}
+            className={`block min-h-[32px] w-full resize-none bg-transparent px-1 py-1.5 text-sm outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring rounded-sm placeholder:text-muted-foreground transition-opacity ${recording ? 'opacity-0' : ''}`}
             style={{ height: 'auto', overflow: 'hidden' }}
             onInput={e => {
               const el = e.target as HTMLTextAreaElement

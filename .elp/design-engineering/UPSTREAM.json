@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "mode": "project-scoped selected offline reference installation",
+  "sources": {
+    "stitch": {
+      "repository": "dnawebai/stitch-skills",
+      "commit": "39e9ba2941c68c8ec50c00543680137ff5bf2bea",
+      "license": "Apache-2.0"
+    },
+    "engineering": {
+      "repository": "dnawebai/elp-agents-engineering-team",
+      "commit": "76aaa77df6adc5b889e689007bf99b9a4f74af34",
+      "license": "MIT"
+    }
+  },
+  "files": [
+    {
+      "path": ".elp/design-engineering/reference/stitch/LICENSE",
+      "git_blob_sha": "b31ddffd7a087dcdf4d780019f9b6b8c6db7f7b1"
+    },
+    {
+      "path": ".elp/design-engineering/reference/stitch/plugins/stitch-design/skills/extract-design-md/SKILL.md",
+      "git_blob_sha": "bce30aee446e314a43dbd8393dbfe2120fd57076"
+    },
+    {
+      "path": ".elp/design-engineering/reference/stitch/plugins/stitch-design/skills/extract-design-md/references/react-tailwind.md",
+      "git_blob_sha": "ff64661d4f022886293c4d9478ff7809ef2c2143"
+    },
+    {
+      "path": ".elp/design-engineering/reference/stitch/plugins/stitch-design/skills/extract-design-md/references/plain-css.md",
+      "git_blob_sha": "6bea95b0e2b89d2696eff497b77d74c3c8838441"
+    },
+    {
+      "path": ".elp/design-engineering/reference/stitch/plugins/stitch-utilities/skills/enhance-prompt/SKILL.md",
+      "git_blob_sha": "04aec68becde63e5c1ea14a36c2a9ed51cedc056"
+    },
+    {
+      "path": ".elp/design-engineering/reference/stitch/plugins/stitch-utilities/skills/enhance-prompt/references/KEYWORDS.md",
+      "git_blob_sha": "7bb06ed97c76b847e66658419759fbddb7137184"
+    },
+    {
+      "path": ".elp/design-engineering/reference/engineering/LICENSE",
+      "git_blob_sha": "b832b6f642312312367c07688dc7426db40a82ed"
+    },
+    {
+      "path": ".elp/design-engineering/reference/engineering/skills/dev-team/SKILL.md",
+      "git_blob_sha": "a6a7340dbde4f58713811fe945ae86f6cca5f074"
+    },
+    {
+      "path": ".elp/design-engineering/reference/engineering/skills/verification-loop/SKILL.md",
+      "git_blob_sha": "35cb4b7737ed2389a808b968aa360b00807eaffe"
+    },
+    {
+      "path": ".elp/design-engineering/reference/engineering/agents/planner.md",
+      "git_blob_sha": "e9e282f54d5ea8dbecae31d00c8647960c089f05"
+    },
+    {
+      "path": ".elp/design-engineering/reference/engineering/agents/code-reviewer.md",
+      "git_blob_sha": "884d94ec2d45a51ba091519dbee416c7d563e3d6"
+    },
+    {
+      "path": ".elp/design-engineering/reference/engineering/agents/security-reviewer.md",
+      "git_blob_sha": "b5c5e38d2d8c389650162afe18cfe3ab24f353ad"
+    }
+  ]
+}

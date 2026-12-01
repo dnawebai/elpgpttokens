@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { useI18n } from '@/i18n'
 import { buildBudgetLegend } from '@/lib/budget-legend'
@@ -25,6 +25,7 @@ export function TokenUsageBar({ data }: { data: TokenUsageData }) {
   // The legend's full height, measured in the effect (refs are not read during
   // render) so the expanded max-height animates to the real size.
   const [fullHeight, setFullHeight] = useState<number>()
+  const legendId = useId()
   const legendRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = legendRef.current
@@ -82,7 +83,8 @@ export function TokenUsageBar({ data }: { data: TokenUsageData }) {
 
       <div
         ref={legendRef}
-        className="mt-4 overflow-hidden transition-[max-height] duration-300 ease-in-out"
+        id={legendId}
+        className="mt-4 overflow-hidden transition-[max-height] duration-300 ease-in-out motion-reduce:transition-none"
         style={collapsible ? { maxHeight: expanded ? fullHeight : LEGEND_COLLAPSED_PX } : undefined}
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-1.5 text-xs tabular-nums">
@@ -117,11 +119,14 @@ export function TokenUsageBar({ data }: { data: TokenUsageData }) {
 
       {collapsible && (
         <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={legendId}
           onClick={() => setExpanded(e => !e)}
           className="mt-2 flex w-full items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           {expanded ? t('models.showLess') : t('models.showAllModels', { count: rows.length })}
-          <ChevronDown className={`size-3.5 transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`size-3.5 transition-transform duration-300 motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`} />
         </button>
       )}
     </section>

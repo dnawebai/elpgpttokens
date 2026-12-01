@@ -1,0 +1,9 @@
+{
+  "project": "ELP GPT Tokens \u2014 deployed ELP Gateway",
+  "source_paths": [
+    "client/src/index.css",
+    "client/src/App.tsx",
+    "client/package.json"
+  ],
+  "identity_and_functionality": "Preserve the existing dashboard and ELP gateway branch, per-app authorization, quotas, commercial and confidentiality policy, providers, encrypted backups, local fonts and reduced motion. No server, provider, storage, credential or deployment configuration changes."
+}
