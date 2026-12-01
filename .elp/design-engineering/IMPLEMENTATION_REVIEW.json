@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "source_commit": "f5eef4038554da6701ae14c20251945648db2c92",
+  "approved_main_commit": "484a0b32af83caf22086e9051c4cd513642540e8",
+  "scope": "Backport approved main accessibility diffs and install pinned workflow on actual gateway branch.",
+  "runtime_source_files": [
+    "client/src/components/playground/liquid-composer.tsx",
+    "client/src/components/token-usage-bar.tsx"
+  ],
+  "pinned_reference_files_verified": 12,
+  "source_assertions_passed": 8,
+  "negative_controls_passed": true,
+  "full_ci": "not_run",
+  "browser_review": "not_run",
+  "deployment": "not_run"
+}

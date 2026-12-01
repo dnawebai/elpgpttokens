@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "project": "ELP GPT Tokens \u2014 deployed ELP Gateway",
+  "scope": "Source-only audit of the deployed gateway branch and its two backported components; no runtime or browser claim.",
+  "source_files": [
+    {
+      "path": "client/src/index.css",
+      "git_blob_sha": "0879266981fc363a41ccbfc7f618224813ae4d1f",
+      "bytes": 8894
+    },
+    {
+      "path": "client/src/App.tsx",
+      "git_blob_sha": "a30eb5b1ac87594a0c3d528e8c1328f267930f56",
+      "bytes": 26560
+    },
+    {
+      "path": "client/package.json",
+      "git_blob_sha": "36549a78b7abd5f2c71103520b901456cb62281d",
+      "bytes": 1645
+    }
+  ],
+  "design_doc_present": false,
+  "distinct_color_literals": 1,
+  "top_observed_color_literals": {
+    "#1047": 1
+  },
+  "css_custom_property_declarations": 73,
+  "font_family_declarations": 1,
+  "focus_visible_occurrences": 0,
+  "reduced_motion_occurrences": 0,
+  "declared_quality_scripts": [
+    "build",
+    "lint",
+    "test",
+    "test:bootstrap",
+    "test:hooks",
+    "test:migrations"
+  ],
+  "next_actions": [
+    "Extract or document a project-owned design system from actual source; do not copy another product's brand.",
+    "Review literal colors by semantic role, not by count; preserve intentional branding and status exceptions.",
+    "Render and test actual menus, keyboard focus, contrast, layouts, responsive states and reduced motion.",
+    "Use existing project verification and independently reviewed signed PR gates; no production mutation by this audit."
+  ],
+  "pinned_reference_files_verified": 12,
+  "static_verification_passed": true,
+  "source_commit": "f5eef4038554da6701ae14c20251945648db2c92"
+}
