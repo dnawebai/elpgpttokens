@@ -224,3 +224,13 @@ Groq/OpenRouter terms to grow production capacity.
   research broker is paid Anthropic. Switching requires `ELP_RESEARCH_BASE_URL`,
   `ELP_RESEARCH_MODEL=elp-structured-output` and `ELP_RESEARCH_API_KEY` (GRUS
   app key, pasted by the owner) in Vercel.
+
+### Persistence (2026-12-07)
+The Northflank instance has no disk. Its SQLite database is now backed up,
+AES-GCM encrypted with `ENCRYPTION_KEY`, every 5 minutes to a free Cloudflare
+Workers KV store behind the token-protected Worker
+`elp-gateway-backup.dnaweb-elp.workers.dev` (keeps the previous copy as
+`.prev`), and restored on every boot (`FREEAPI_DB_BACKUP_TARGET`/`_TOKEN`).
+Verified: a marker setting written at 20:26:47 UTC was in the backup at
+20:27:34, and read back intact after a full service restart (new deployment
+20:27:58). Backup size ~1.5 MB (Worker limit 24 MB, KV value limit 25 MB).
